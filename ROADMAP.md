@@ -38,7 +38,7 @@ Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. C
 
 ## Phase 6 — Compilation and performance
 
-Investigate upstream’s `feature/non-header-only` work independently. Evaluate optional static/shared builds and modules against the default headers. Compare clean and incremental builds, peak memory, binary size, calls in both directions, properties, usertype allocation and GC against the baseline, LuaBridge3 and direct Lua C API with matched compiler settings.
+The [Phase 6 experiment](PHASE6.md) compared header-only, PCH and a small static library on both runtimes with seven C++20 translation units. Further work can explore larger extractions and application-scale builds. Evaluate optional static/shared builds and modules against the default headers. Compare clean and incremental builds, peak memory, binary size, calls in both directions, properties, usertype allocation and GC against the baseline, LuaBridge3 and direct Lua C API with matched compiler settings.
 
 ## Phase 7 — Torch-N integration
 
