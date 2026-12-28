@@ -3,8 +3,17 @@ package("sol-n")
     set_homepage("https://github.com/WinLua/Sol-N")
     set_description("C++ bindings for Lua, maintained by WinLua")
     set_license("MIT")
-    add_urls("https://github.com/WinLua/Sol-N/archive/db3ca4f164ff21f7ea5b95c1a462973e1f47df22.tar.gz")
+    add_urls("https://github.com/WinLua/Sol-N/archive/$(version).tar.gz", {
+        version = function(version)
+            local snapshots = {
+                ["0.1.0"] = "db3ca4f164ff21f7ea5b95c1a462973e1f47df22",
+                ["0.1.1"] = "d551304b54b0c4a356eb65b85336122e9a079bb9"
+            }
+            return snapshots[tostring(version)]
+        end
+    })
     add_versions("0.1.0", "258ff1aca105a65c12596d6a4f6d77642020da7cb4ed319eef737c123b672803")
+    add_versions("0.1.1", "a257e581f31b291f70d3c668ae2075c3f487dd0386942a7bfb4ec6534adb9bfa")
     add_configs("lua", {description = "Lua runtime dependency", default = "lua55", type = "string", values = {"lua55", "luajit", "none"}})
     add_includedirs("include")
     on_load(function (package)

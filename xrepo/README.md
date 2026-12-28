@@ -1,9 +1,11 @@
 # Sol-N Xrepo package
 
 This directory is a local Xrepo repository. The `sol-n` package installs the
-MIT-licensed headers and a copy of the license. Version `0.1.0` identifies the
+MIT-licensed headers and a copy of the license. Version `0.1.1` identifies the
 recipe's pinned source snapshot, commit
-`db3ca4f164ff21f7ea5b95c1a462973e1f47df22`; it does not imply a GitHub release.
+`d551304b54b0c4a356eb65b85336122e9a079bb9`, the Phase 5B snapshot pinned by
+Torch-N. Recipe version `0.1.0` remains available for `db3ca4f1`. These versions
+identify package snapshots.
 The archive is checked against the SHA-256 in the recipe.
 
 ## Install
@@ -12,9 +14,9 @@ From a Sol-N checkout, register the repository once with an absolute path.
 
 ```sh
 xmake repo --add --global sol-n-local /absolute/path/to/Sol-N/xrepo
-xrepo install -y 'sol-n 0.1.0'
-xrepo install -y -f 'lua=luajit' 'sol-n 0.1.0'
-xrepo install -y -f 'lua=none' 'sol-n 0.1.0'
+xrepo install -y 'sol-n 0.1.1'
+xrepo install -y -f 'lua=luajit' 'sol-n 0.1.1'
+xrepo install -y -f 'lua=none' 'sol-n 0.1.1'
 ```
 
 If `xrepo` is not on PATH, use `xmake lua private.xrepo` in its place.
@@ -29,7 +31,7 @@ application. Remove the registration with `xmake repo --remove --global sol-n-lo
 After registering the repository, add the following to a consumer's `xmake.lua`.
 
 ```lua
-add_requires("sol-n 0.1.0", {configs = {lua = "lua55"}})
+add_requires("sol-n 0.1.1", {configs = {lua = "lua55"}})
 target("my-app")
     set_kind("binary")
     set_languages("cxx17")

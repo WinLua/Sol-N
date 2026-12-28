@@ -1,0 +1,91 @@
+runtime,call,wrapper,trial,median_ns_per_call
+Lua 5.5.1,double,C API,1,12.47
+Lua 5.5.1,double,Sol-N,1,17.75
+Lua 5.5.1,double,LuaBridge3,1,18.25
+Lua 5.5.1,counter.step,C API,1,35.64
+Lua 5.5.1,counter.step,Sol-N,1,20.1
+Lua 5.5.1,counter.step,LuaBridge3,1,92.74
+LuaJIT off,double,C API,1,8.8
+LuaJIT off,double,Sol-N,1,11.51
+LuaJIT off,double,LuaBridge3,1,21.17
+LuaJIT off,counter.step,C API,1,15.52
+LuaJIT off,counter.step,Sol-N,1,12.38
+LuaJIT off,counter.step,LuaBridge3,1,49.49
+LuaJIT on,double,C API,1,8.16
+LuaJIT on,double,Sol-N,1,11.71
+LuaJIT on,double,LuaBridge3,1,20.86
+LuaJIT on,counter.step,C API,1,15.94
+LuaJIT on,counter.step,Sol-N,1,16.41
+LuaJIT on,counter.step,LuaBridge3,1,55.13
+Lua 5.5.1,double,C API,2,10.01
+Lua 5.5.1,double,Sol-N,2,14.86
+Lua 5.5.1,double,LuaBridge3,2,19.54
+Lua 5.5.1,counter.step,C API,2,28.71
+Lua 5.5.1,counter.step,Sol-N,2,16.83
+Lua 5.5.1,counter.step,LuaBridge3,2,52.43
+LuaJIT off,double,C API,2,7.99
+LuaJIT off,double,Sol-N,2,12.03
+LuaJIT off,double,LuaBridge3,2,17.9
+LuaJIT off,counter.step,C API,2,16.33
+LuaJIT off,counter.step,Sol-N,2,12.62
+LuaJIT off,counter.step,LuaBridge3,2,47.78
+LuaJIT on,double,C API,2,8.65
+LuaJIT on,double,Sol-N,2,12.44
+LuaJIT on,double,LuaBridge3,2,26.35
+LuaJIT on,counter.step,C API,2,16.28
+LuaJIT on,counter.step,Sol-N,2,12.49
+LuaJIT on,counter.step,LuaBridge3,2,50.5
+Lua 5.5.1,double,C API,3,10.03
+Lua 5.5.1,double,Sol-N,3,15.42
+Lua 5.5.1,double,LuaBridge3,3,18.54
+Lua 5.5.1,counter.step,C API,3,28.4
+Lua 5.5.1,counter.step,Sol-N,3,16.96
+Lua 5.5.1,counter.step,LuaBridge3,3,52.18
+LuaJIT off,double,C API,3,8.53
+LuaJIT off,double,Sol-N,3,11.67
+LuaJIT off,double,LuaBridge3,3,17.83
+LuaJIT off,counter.step,C API,3,14.9
+LuaJIT off,counter.step,Sol-N,3,12.81
+LuaJIT off,counter.step,LuaBridge3,3,47.66
+LuaJIT on,double,C API,3,7.88
+LuaJIT on,double,Sol-N,3,11.38
+LuaJIT on,double,LuaBridge3,3,17.58
+LuaJIT on,counter.step,C API,3,14.78
+LuaJIT on,counter.step,Sol-N,3,12.39
+LuaJIT on,counter.step,LuaBridge3,3,47.22
+Lua 5.5.1,double,C API,4,10.86
+Lua 5.5.1,double,Sol-N,4,15.44
+Lua 5.5.1,double,LuaBridge3,4,18.59
+Lua 5.5.1,counter.step,C API,4,27.78
+Lua 5.5.1,counter.step,Sol-N,4,17.16
+Lua 5.5.1,counter.step,LuaBridge3,4,50.93
+LuaJIT off,double,C API,4,7.98
+LuaJIT off,double,Sol-N,4,11.49
+LuaJIT off,double,LuaBridge3,4,17.85
+LuaJIT off,counter.step,C API,4,14.55
+LuaJIT off,counter.step,Sol-N,4,12.53
+LuaJIT off,counter.step,LuaBridge3,4,46.48
+LuaJIT on,double,C API,4,7.98
+LuaJIT on,double,Sol-N,4,11.2
+LuaJIT on,double,LuaBridge3,4,17.44
+LuaJIT on,counter.step,C API,4,14.49
+LuaJIT on,counter.step,Sol-N,4,12.44
+LuaJIT on,counter.step,LuaBridge3,4,47.3
+Lua 5.5.1,double,C API,5,10.01
+Lua 5.5.1,double,Sol-N,5,14.35
+Lua 5.5.1,double,LuaBridge3,5,17.96
+Lua 5.5.1,counter.step,C API,5,27.89
+Lua 5.5.1,counter.step,Sol-N,5,17.24
+Lua 5.5.1,counter.step,LuaBridge3,5,51.55
+LuaJIT off,double,C API,5,8.0
+LuaJIT off,double,Sol-N,5,11.5
+LuaJIT off,double,LuaBridge3,5,17.46
+LuaJIT off,counter.step,C API,5,15.16
+LuaJIT off,counter.step,Sol-N,5,12.5
+LuaJIT off,counter.step,LuaBridge3,5,47.07
+LuaJIT on,double,C API,5,7.99
+LuaJIT on,double,Sol-N,5,11.47
+LuaJIT on,double,LuaBridge3,5,17.66
+LuaJIT on,counter.step,C API,5,15.32
+LuaJIT on,counter.step,Sol-N,5,12.49
+LuaJIT on,counter.step,LuaBridge3,5,47.11

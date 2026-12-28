@@ -2,8 +2,8 @@
 
 Sol-N remains a C++17 header-only library. Continue using `<sol/sol.hpp>` and
 `sol::`. For an application, see the [local Xrepo recipe and example](xrepo/README.md).
-The package and WinLua4 source builds pin the same Sol-N headers at `db3ca4f1`.
-The packaging changes do not require a new header revision.
+The Phase 4 package and WinLua4 builds used `db3ca4f1`. The later package
+version `0.1.1` pins the [Torch-N-qualified snapshot](PHASE7.md).
 
 ## Build from a checkout
 

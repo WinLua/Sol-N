@@ -2,6 +2,9 @@
 
 Sol-N is WinLua’s continuation of [Sol3](https://github.com/ThePhD/sol2). Preserve the MIT license, authorship, header-only distribution, `<sol/sol.hpp>` and the `sol::` API. Keep existing consumers building from the same source. Measure the cost of any change before requiring it.
 
+The numbered program is complete through the CPU binding handoff. See the
+[closeout, qualification results and final benchmarks](PHASE7.md).
+
 ## Branches and review policy
 
 Keep `main` and `develop` as clean upstream mirrors. Use `sol-n/develop` for reviewed integration and reserve `sol-n/stable` for tested releases. Keep the original repository as `upstream` and the WinLua fork as `origin`. Fetch submitted work into local review refs. Start each independent fix or feature from the appropriate upstream base, with one regression test and a focused diff. Document dependencies between branches. Preserve original commits and credit, and keep local packaging separate from shareable fixes.
@@ -38,11 +41,11 @@ Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. C
 
 ## Phase 6 — Compilation and performance
 
-Investigate upstream’s `feature/non-header-only` work independently. Evaluate optional static/shared builds and modules against the default headers. Compare clean and incremental builds, peak memory, binary size, calls in both directions, properties, usertype allocation and GC against the baseline, LuaBridge3 and direct Lua C API with matched compiler settings.
+Compared header-only, PCH and an experimental static archive in a seven-file C++20 workload. The PCH result informed Torch-N's build. The static prototype remains on the [Phase 6 branch](https://github.com/WinLua/Sol-N/tree/phase6/compiled). See the [closeout](PHASE7.md) for the C API and LuaBridge3 callback comparison.
 
 ## Phase 7 — Torch-N integration
 
-Prototype device discovery and backend selection behind Lua bindings first. Retain the C plugin boundary and TH kernels. Validate ownership, tensor transfer, GC, numerical parity and performance before expanding into tensor and accelerator bindings.
+Qualified the initial Torch-N CPU bindings for device selection, tensor ownership, interoperability with legacy tensors, garbage collection, numerical parity and performance. The CPU kernels remain in TH. See the [closeout](PHASE7.md) for validation scope and benchmark samples.
 
 ## Provisional release sequence
 
