@@ -83,17 +83,17 @@ namespace sol {
 		return lua_typename(L, static_cast<int>(t));
 	}
 
-	inline int push_type_panic_string(lua_State* L, int index, type expected, type actual, string_view message, string_view aux_message) noexcept {
-		const char* err = message.size() == 0
-		     ? (aux_message.size() == 0 ? "stack index %d, expected %s, received %s" : "stack index %d, expected %s, received %s: %s%s")
-		     : "stack index %d, expected %s, received %s: %s %s";
-		const char* type_name = expected == type::poly ? "anything" : lua_typename(L, static_cast<int>(expected));
-		{
-			std::string actual_name = associated_type_name(L, index, actual);
-			lua_pushfstring(L, err, index, type_name, actual_name.c_str(), message.data(), aux_message.data());
-		}
-		return 1;
-	}
+#if defined(SOL_N_SEPARATE_COMPILATION) && SOL_N_SEPARATE_COMPILATION && !defined(SOL_N_COMPILED_SOURCE)
+	int push_type_panic_string(lua_State* L, int index, type expected, type actual, string_view message, string_view aux_message) noexcept;
+#else
+#if defined(SOL_N_COMPILED_SOURCE)
+#define SOL_N_DETAIL_FUNCTION
+#else
+#define SOL_N_DETAIL_FUNCTION inline
+#endif
+#include <sol/detail/error_handler_compiled.ipp>
+#undef SOL_N_DETAIL_FUNCTION
+#endif
 
 	inline int type_panic_string(lua_State* L, int index, type expected, type actual, string_view message = "") noexcept(false) {
 		push_type_panic_string(L, index, expected, actual, message, "");
