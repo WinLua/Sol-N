@@ -267,3 +267,31 @@ TEST_CASE("containers/as_table with pointers", "test to make sure pointers are r
 	REQUIRE(f2 == reinterpret_cast<Entity*>(0x02));
 	REQUIRE(f3 == reinterpret_cast<Entity*>(0x03));
 }
+
+
+TEST_CASE("containers/associative sentinel", "iterate all entries through the container pairs metamethod") {
+	sol::state lua;
+	lua.open_libraries(sol::lib::base, sol::lib::debug);
+	lua["ordered"] = std::map<int, int> { { 1, 10 }, { 2, 20 } };
+	lua["unordered"] = std::unordered_map<int, int> { { 3, 30 }, { 4, 40 } };
+	lua["empty"] = std::map<int, int> {};
+	// Lua 5.1 and LuaJIT do not necessarily dispatch __pairs from pairs().
+	auto result = lua.safe_script(R"lua(
+local function collect(container)
+  local step, state, key = debug.getmetatable(container).__pairs(container)
+  local count, sum = 0, 0
+  for k, v in step, state, key do
+    count = count + 1
+    sum = sum + k + v
+  end
+  return count, sum
+end
+local n, s = collect(ordered)
+assert(n == 2 and s == 33)
+n, s = collect(unordered)
+assert(n == 2 and s == 77)
+n, s = collect(empty)
+assert(n == 0 and s == 0)
+)lua", sol::script_pass_on_error);
+	REQUIRE(result.valid());
+}
