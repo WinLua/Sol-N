@@ -28,7 +28,6 @@
 
 #include <utility>
 #include <type_traits>
-#include <string_view>
 
 #if SOL_IS_ON(SOL_USING_CXX_LUA) || SOL_IS_ON(SOL_USING_CXX_LUAJIT)
 struct lua_State;

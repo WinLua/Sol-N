@@ -33,7 +33,6 @@ extern "C" {
 #include <ctype.h>
 }
 #endif // MinGW is on some stuff
-#include <locale>
 
 namespace sol { namespace detail {
 	inline constexpr std::array<string_view, 9> removals { { "{anonymous}",

@@ -36,7 +36,6 @@
 #include <sol/function_types.hpp>
 #include <sol/usertype_container_launch.hpp>
 
-#include <sstream>
 #include <type_traits>
 
 namespace sol {
