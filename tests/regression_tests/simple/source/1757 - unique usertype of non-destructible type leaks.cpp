@@ -59,3 +59,47 @@ TEST_CASE("issue #1757 - shared_ptr to a type with a protected destructor is rel
 	lua.collect_garbage();
 	REQUIRE(p.use_count() == 1);
 }
+
+TEST_CASE("unique usertype invokes its custom deleter once", "[sol2][regression][issue1757]") {
+	static_assert(!std::is_destructible_v<interface_1757>);
+	struct deleter {
+		int* count;
+		void operator()(interface_1757* p) const {
+			++*count;
+			delete static_cast<impl_1757*>(p);
+		}
+	};
+
+	int deleted = 0;
+	sol::state lua;
+	lua.open_libraries(sol::lib::base);
+	lua.new_usertype<interface_1757>("interface_1757", "value", &interface_1757::value);
+	lua["make"] = [&deleted]() {
+		return std::unique_ptr<interface_1757, deleter>(new impl_1757(), deleter{&deleted});
+	};
+	auto result = lua.safe_script("local o = make(); assert(o:value() == 42); o = nil; collectgarbage(); collectgarbage()",
+	     sol::script_pass_on_error);
+	REQUIRE(result.valid());
+	REQUIRE(deleted == 1);
+	lua.collect_garbage();
+	REQUIRE(deleted == 1);
+}
+
+TEST_CASE("ordinary unique usertype is destroyed once", "[sol2][regression][issue1757]") {
+	struct value {
+		int* count;
+		~value() { ++*count; }
+	};
+
+	int destroyed = 0;
+	sol::state lua;
+	lua.open_libraries(sol::lib::base);
+	lua["make"] = [&destroyed]() {
+		return std::unique_ptr<value>(new value{&destroyed});
+	};
+	auto result = lua.safe_script("local o = make(); o = nil; collectgarbage(); collectgarbage()", sol::script_pass_on_error);
+	REQUIRE(result.valid());
+	REQUIRE(destroyed == 1);
+	lua.collect_garbage();
+	REQUIRE(destroyed == 1);
+}
