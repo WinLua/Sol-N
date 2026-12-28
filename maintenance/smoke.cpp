@@ -2,6 +2,12 @@
 #include <sol/sol.hpp>
 #include <iostream>
 
+#if defined(SOL_N_EXPECT_JIT) && !defined(LUAJIT_VERSION)
+#error Expected LuaJIT headers
+#elif defined(SOL_N_EXPECT_55) && LUA_VERSION_NUM != 505
+#error Expected Lua 5.5 headers
+#endif
+
 struct Counter {
     int value = 0;
     int add(int n) { return value += n; }
@@ -22,5 +28,10 @@ int main() {
     }
     if (result.get<int>() != 42) return 2;
     lua.collect_garbage();
-    std::cout << LUA_VERSION << " binding smoke passed\n";
+#ifdef LUAJIT_VERSION
+    std::cout << LUAJIT_VERSION;
+#else
+    std::cout << LUA_RELEASE;
+#endif
+    std::cout << " binding smoke passed\n";
 }
