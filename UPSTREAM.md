@@ -1,6 +1,6 @@
 # Community review at c1f95a77
 
-The [upstream](https://github.com/ThePhD/sol2) main and develop branches were identical at review. The snapshot includes three upstream branches, 97 local tags and 180 fetched PR heads. All 18 open submissions targeted develop. Each reviewed head matched the live API SHA. Review refs stay local. No submission has been integrated here.
+The [upstream](https://github.com/ThePhD/sol2) main and develop branches were identical at review. The snapshot includes three upstream branches, 97 local tags and 180 fetched PR heads. All 18 open submissions targeted develop. Each reviewed head matched the live API SHA. Review refs stay local. This records the pre-integration assessment. See [Phase 3](PHASE3.md) for the branches subsequently integrated.
 
 | Review | Scope |
 | --- | --- |

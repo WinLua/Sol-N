@@ -16,9 +16,11 @@ Target Lua 5.5.1 first and LuaJIT 2.1 second on macOS ARM64, Windows x64 and ARM
 
 Review the 18 initially open submissions individually, refreshing the list before review. Prioritize correctness (#1723, #1716, #1758, #1722, #1630, #1677), then traits and performance (#1729, #1674, #1625), then build and maintenance (#1755, #1741, #1712, #1705, #1704, #1690, #1676, #1620, #1586). Investigate closed unmerged work, issue patches, active forks and the separate-compilation branch. Record author, SHA, scope, conflicts, evidence, risk and regression test for each recommendation. Distinguish unchanged acceptance, acceptance with corrections, supersession, deferral and rejection.
 
-**Review gate.** Publish the foundation, baseline and review findings only. Review the findings before applying patches, submitting upstream, raising the C++ floor or releasing packages.
+**Phase 2 review gate (completed).** Publish the foundation, baseline and review findings only. Review the findings before applying patches, submitting upstream, raising the C++ floor or releasing packages.
 
 ## Phase 3 — Runtime compatibility
+
+[Integration results and branch map](PHASE3.md). The native Mac suites passed. Native Windows execution and Linux qualification remain open.
 
 Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. Check allocator seed behavior, GC, finalizers, ownership, exceptions, numerical conversions, coroutines and LuaJIT. Keep older API paths covered. Retire the WinLua overlay only after a pinned replacement passes equivalent tests.
 
