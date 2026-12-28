@@ -62,6 +62,18 @@ tested header-only bindings, compatibility fixes, build guides and
 [Torch-N case study](TORCH-N-BENCHMARKS.md). Git release tags and Xrepo
 recipe versions have separate numbering.
 
-The first program ends with the Torch-N CPU handoff. Follow-up work can
-qualify native Windows and Linux execution and respond to needs that come
-up in Torch-N.
+## Deferred follow-ups
+
+The numbered Sol-N roadmap ends with the Torch-N CPU handoff. The following
+items are recorded for later work.
+
+- **Native Windows and Linux testing.** Run the regression suites and a
+  consumer smoke test on Windows x64, Windows ARM64, and Linux x64 with Lua
+  5.5.1 and LuaJIT. Report native execution separately from the existing
+  Windows cross-builds. See the [CPU qualification report](PHASE7.md).
+- **Stock Torch7 CPU benchmark.** Run an identified upstream Torch7 release
+  on the same host and equivalent workloads alongside Torch-N and PyTorch.
+  Match precision, thread count, model inputs, and timing boundaries.
+  Record each CPU math backend and check the numerical results. The
+  [current study](TORCH-N-BENCHMARKS.md) already covers the early Torch-N
+  build that used Torch7's scalar TH kernels.
