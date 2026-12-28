@@ -36,14 +36,25 @@ for k, v in pairs(table) do
 	assert(k == 1) assert(v == 'item')
 end)";
 
+	// Catch may revisit the test body without entering either setup section.
+	const auto verify = [&]() {
+		auto result = lua.safe_script(code, sol::script_pass_on_error);
+		REQUIRE(result.valid());
+		sol::table table = lua["table"];
+		REQUIRE(table.size() == 1);
+		std::string table_value = table[1];
+		std::string table_value_at_size = table[table.size()];
+		REQUIRE(table_value == "item");
+		REQUIRE(table_value_at_size == "item");
+	};
+
 	SECTION("sol2 API") {
 		// Create and add using sol.
 		sol::table table = lua.create_table();
 		table.add("item");
 		lua["table"] = table;
 
-		auto result = lua.safe_script(code, sol::script_pass_on_error);
-		REQUIRE(result.valid());
+		verify();
 	}
 	SECTION("sol2 + C API") {
 		// Create using C API and add using sol.
@@ -52,14 +63,6 @@ end)";
 		sol::table table = lua["table"];
 		table.add("item");
 
-		auto result = lua.safe_script(code, sol::script_pass_on_error);
-		REQUIRE(result.valid());
+		verify();
 	}
-
-	sol::table table = lua["table"];
-	REQUIRE(table.size() == 1);
-	std::string table_value = table[1];
-	std::string table_value_at_size = table[table.size()];
-	REQUIRE(table_value == "item");
-	REQUIRE(table_value_at_size == "item");
 }
