@@ -137,24 +137,9 @@
 		#define SOL_PROPAGATE_EXCEPTIONS_I_ SOL_OFF
 	#endif
 #else
-	#if SOL_IS_ON(SOL_USE_LUAJIT)
-		#if SOL_USE(SOL_LUAJIT_VERSION) >= 20100
-			// LuaJIT 2.1.0-beta3 and better have exception support locked in for all platforms (mostly)
-			#define SOL_PROPAGATE_EXCEPTIONS_I_ SOL_DEFAULT_ON
-		#elif SOL_USE(SOL_LUAJIT_VERSION) >= 20000
-			// LuaJIT 2.0.x have exception support only on x64 builds
-			#if SOL_IS_ON(SOL_PLATFORM_X64)
-				#define SOL_PROPAGATE_EXCEPTIONS_I_ SOL_DEFAULT_ON
-			#else
-				#define SOL_PROPAGATE_EXCEPTIONS_I_ SOL_DEFAULT_OFF
-			#endif
-		#endif
-	#else
-		// otherwise, there is no exception safety for
-		// shoving exceptions through Lua and errors should
-		// always be serialized
-		#define SOL_PROPAGATE_EXCEPTIONS_I_ SOL_DEFAULT_OFF
-	#endif
+	// LuaJIT's unwinder may turn a C++ exception into a generic Lua error.
+	// Preserve its diagnostic at the binding boundary unless explicitly opted in.
+	#define SOL_PROPAGATE_EXCEPTIONS_I_ SOL_DEFAULT_OFF
 #endif
 
 // Some configurations work with exceptions,
