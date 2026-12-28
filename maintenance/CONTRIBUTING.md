@@ -1,6 +1,6 @@
 # Contributing to Sol-N
 
-Read the original [contribution guide](../CONTRIBUTING.md) and [MIT license](../LICENSE.txt). Use `origin` for WinLua/Sol-N and `upstream` for ThePhD/sol2. Keep the upstream mirrors clean. Submit Sol-N work to `sol-n/develop`.
+Read the original [contribution guide](../CONTRIBUTING.md) and [MIT license](../LICENSE.txt). Use `origin` for WinLua/Sol-N and `upstream` for ThePhD/sol2. Use `main` for reviewed Sol-N changes and releases. Development branches are optional.
 
 ## Review an existing change
 
@@ -21,5 +21,5 @@ Compare the head SHA with the review record. A changed SHA needs another review.
 1. Reproduce on the exact upstream base and record compiler, runtime and expected behavior. Check related PRs and prior fixes.
 2. Start a topic branch from `upstream/develop` for each independent upstream fix. Keep fork-only work separate. State dependencies explicitly. Preserve authorship, license notices and original PR links when carrying community commits. Keep corrections in separate commits.
 3. Add the smallest regression test. Run the [baseline](../BASELINE.md) plus relevant runtime and platform checks. Distinguish execution from cross-linking. Format changed code with upstream's style and check the diff for unrelated churn.
-4. Record the review decision, source SHA and evidence. Integrate reviewed topics individually into `sol-n/develop`. Coordinate with the original author before offering an upstream PR, especially when one already exists.
-5. Before a release, verify a clean build, supported runtime matrix, consumer compatibility, licensing and release notes. Promote the tested commit to `sol-n/stable` and tag only after release approval. Recheck upstream before carrying local fixes forward.
+4. Record the review decision, source SHA and evidence. Integrate reviewed topics individually into `main`. Coordinate with the original author before offering an upstream PR, especially when one already exists.
+5. Before a release, verify a clean build, supported runtime matrix, consumer compatibility, licensing and release notes. Tag the tested commit on `main` with an annotated `sol-n-v<major>.<minor>.<patch>` tag after release approval. Recheck upstream before carrying local fixes forward.

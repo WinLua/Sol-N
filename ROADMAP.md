@@ -7,7 +7,15 @@ The numbered program is complete through the CPU binding handoff. See the
 
 ## Branches and review policy
 
-Keep `main` and `develop` as clean upstream mirrors. Use `sol-n/develop` for reviewed integration and reserve `sol-n/stable` for tested releases. Keep the original repository as `upstream` and the WinLua fork as `origin`. Fetch submitted work into local review refs. Start each independent fix or feature from the appropriate upstream base, with one regression test and a focused diff. Document dependencies between branches. Preserve original commits and credit, and keep local packaging separate from shareable fixes.
+Use `main` as the default integration and release branch. Tag releases
+on reviewed commits reachable from `main` using annotated
+`sol-n-v<major>.<minor>.<patch>` tags. Development and experiment
+branches are optional. Keep established branches and upstream tags
+available for existing links and comparisons. Use `upstream` for the
+original Sol repository and `origin` for WinLua’s fork. Preserve original
+commits and authorship when carrying changes forward. Keep independent
+upstream submissions on focused branches based on the appropriate upstream
+revision.
 
 ## Phase 1 — Establish the baseline
 
@@ -47,16 +55,13 @@ Compared header-only, PCH and an experimental static archive in a seven-file C++
 
 Qualified the initial Torch-N CPU bindings for device selection, tensor ownership, interoperability with legacy tensors, garbage collection, numerical parity and performance. The CPU kernels remain in TH. See the [closeout](PHASE7.md) for validation scope and benchmark samples.
 
-## Provisional release sequence
+## Releases
 
-| Candidate | Exit criterion |
-| --- | --- |
-| 3.5.1-n.1 | Baseline, review infrastructure and reproducible tests |
-| 3.5.1-n.2 | Selected community fixes pass regression tests |
-| 3.5.1-n.3 | Lua 5.5.1 and LuaJIT compatibility verified |
-| 3.6.0 | Stable XMake distribution with CMake compatibility |
-| 3.7.0 | Measured C++20/23 improvements |
-| 3.8.0 | Validated build and runtime improvements |
-| 4.0.0 | Separately reviewed architectural changes, if needed |
+`sol-n-v0.1.0` is the first Sol-N source release on `main`. It includes the
+tested header-only bindings, compatibility fixes, build guides and
+[Torch-N case study](TORCH-N-BENCHMARKS.md). Git release tags and Xrepo
+recipe versions have separate numbering.
 
-Recheck numbering against upstream before tagging. No release is implied by a planning milestone.
+The first program ends with the Torch-N CPU handoff. Follow-up work can
+qualify native Windows and Linux execution and respond to needs that come
+up in Torch-N.

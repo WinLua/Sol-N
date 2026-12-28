@@ -1,169 +1,62 @@
 # Sol-N
 
-WinLua's maintenance branch for [Sol3](https://github.com/ThePhD/sol2), the C++ Lua bindings by Rapptz, ThePhD and contributors. This branch supports Lua 5.5.1 and LuaJIT 2.1 with the existing C++17 API. See the [Phase 3 test results and compatibility notes](PHASE3.md). The original [MIT license](LICENSE.txt) applies.
+Sol-N is WinLua’s maintained fork of Sol3, the MIT-licensed C++ bindings for Lua. It keeps the header-only layout, the `<sol/sol.hpp>` entry point and the `sol::` API. The first Sol-N release focuses on Lua 5.5.1 and LuaJIT, with XMake and Xrepo support alongside the existing CMake interface.
 
-[Closeout and final benchmarks](PHASE7.md) | [Precompiled headers](PHASE5B.md) | [C++ compatibility](PHASE5.md) | [XMake and benchmarks](PHASE4.md) | [Xrepo package](xrepo/README.md) | [Roadmap](ROADMAP.md) | [Test baseline](BASELINE.md) | [Community review](UPSTREAM.md) | [Contributing](maintenance/CONTRIBUTING.md)
+[`sol-n-v0.1.0` source](https://github.com/WinLua/Sol-N/tree/sol-n-v0.1.0) · [Roadmap](ROADMAP.md) · [Build instructions](PHASE4.md) · [Xrepo](xrepo/README.md) · [Contributing](maintenance/CONTRIBUTING.md)
 
-## Upstream README
+## Compatibility
 
-# sol2
+| C++ standard | Status | Lua 5.5.1 | LuaJIT 2.1 |
+| --- | --- | ---: | ---: |
+| C++17 | Minimum supported standard | 26/26 | 26/26 |
+| C++20 | Preferred for new projects | 26/26 | 26/26 |
+| C++23 | Qualified on the configuration below | 26/26 | 26/26 |
+| C++26 | Experimental compiler mode | 26/26 | 26/26 |
 
-[![Documentation Status](https://readthedocs.org/projects/sol2/badge/?version=latest)](http://sol2.readthedocs.io/en/latest/?badge=latest)
+The 208 XMake checks ran on macOS ARM64 with Apple Clang 21. GCC 16.2 also passed focused C++23 and C++26 checks for the `std::optional` compatibility fix. CMake passed 25 checks on each runtime and its installed package worked in a separate C++20 consumer. Windows x64 and ARM64 smoke builds cross-linked with LLVM-MinGW. Native Windows and Linux execution remain open. [Compiler and runtime matrix](PHASE5.md) · [CMake and XMake results](PHASE4.md)
 
+## Quick start
 
+Clone the tag, add its `include` directory to your target and link one Lua runtime.
 
-sol2 is a C++ library binding to Lua. It currently supports all Lua versions 5.1+ (LuaJIT 2.0+ and MoonJIT included). sol2 aims to be easy to use and easy to add to a project. The library is header-only for easy integration with projects, and a single header can be used for drag-and-drop start up.
-
-
-
-## Sneak Peek
-
-```cpp
-#include <sol/sol.hpp>
-#include <cassert>
-
-int main() {
-    sol::state lua;
-    int x = 0;
-    lua.set_function("beep", [&x]{ ++x; });
-    lua.script("beep()");
-    assert(x == 1);
-}
+```sh
+git clone --branch sol-n-v0.1.0 https://github.com/WinLua/Sol-N.git
 ```
 
 ```cpp
 #include <sol/sol.hpp>
-#include <cassert>
-
-struct vars {
-    int boop = 0;
-};
 
 int main() {
     sol::state lua;
-    lua.new_usertype<vars>("vars", "boop", &vars::boop);
-    lua.script("beep = vars.new()\n"
-               "beep.boop = 1");
-    assert(lua.get<vars>("beep").boop == 1);
+    lua.open_libraries(sol::lib::base);
+    lua.set_function("square", [](int x) { return x * x; });
+
+    auto result = lua.safe_script("return square(6)", sol::script_pass_on_error);
+    if (!result.valid()) return 1;
+    return result.get<int>() == 36 ? 0 : 1;
 }
 ```
 
-More examples are given in the examples directory [here](https://github.com/ThePhD/sol2/tree/develop/examples). 
+CMake consumers can use `find_package(sol2 CONFIG REQUIRED)` and link `sol2::sol2` alongside Lua. The local Xrepo recipe offers Lua 5.5.1, LuaJIT and application-provided Lua. [CMake and XMake setup](PHASE4.md) · [Xrepo consumer example](xrepo/README.md)
 
+## Performance in Torch-N
 
-## Documentation
+Torch-N uses Sol-N for C++20 CPU bindings and keeps tensor data in the existing TH backend. Moving graph values and gradients into native owners reduced conversions through legacy Lua tensors.
 
-Find it [here](http://sol2.rtfd.io/). A run-through kind of tutorial is [here](http://sol2.readthedocs.io/en/latest/tutorial/all-the-things.html)! The API documentation goes over most cases (particularly, the "api/usertype" and "api/table_proxy" and "api/function" sections) that should still get you off your feet and going, and there's an examples directory [here](https://github.com/ThePhD/sol2/tree/develop/examples) as well.
+| Same-binary Torch-N comparison | Lua 5.5.1 | LuaJIT |
+| --- | ---: | ---: |
+| CPU time for 100 Adam updates | **14.4% lower** | **16.2% lower** |
+| Peak process RSS for the same workload | **23.3% lower** | **16.8% lower** |
+| MNIST training CPU time | **7.8% lower** | **8.1% lower** |
 
+These results compare the native ownership route with the legacy-tensor bridge in the same executable, using Float64 and single-threaded Accelerate on an Apple M4 Max. Loss checksums matched. The committed benchmarks also include slower cases on scalar TH. [Torch-N results, measurement details and raw samples](TORCH-N-BENCHMARKS.md)
 
+For a seven-file C++20 binding project, XMake PCH cut a one-file rebuild by **52% with Lua 5.5.1** and **43% with LuaJIT**. The Lua 5.5.1 counter-method microbenchmark measured **17.2 ns** via Sol-N, **28.4 ns** via a checked C wrapper and **52.2 ns** via LuaBridge3. The wrappers perform different checks and dispatch. [Build and callback benchmarks](PHASE7.md)
 
+## Roadmap and releases
 
-# "I need X Feature or Fix, Right Now™"
+The numbered roadmap is complete through the Torch-N CPU handoff. `main` carries the maintained history and release tags. Development branches are optional. The separate-compilation experiment remains available for future work. [Roadmap](ROADMAP.md) · [CPU qualification](PHASE7.md)
 
-Find the support option that's right for you, [here](https://github.com/ThePhD/.github/blob/main/SUPPORT.md)! If you're happy to wait, you can just file a boring issue and we'll get to it Whenever There Is Time™.
+## Upstream
 
-
-
-## I want to donate to help!
-
-You can find [donation and sponorship options here](https://github.com/ThePhD/.github/blob/main/SUPPORT.md#support-in-general) and from the little heart button near the top of this repository that will take you to a bevy of links in which you can donate and show support for this project and others!
-
-
-
-
-# Features
-
-- [Fastest in the land](http://sol2.readthedocs.io/en/latest/benchmarks.html) (see: sol2 bar in graph).
-- Supports retrieval and setting of multiple types including: 
-  * `std::string`, `std::wstring`, `std::u16string` and `std::u32string` support (and for views).
-  * understands and works with containers such as `std::map/unordered_map`, c-style arrays, vectors, non-standard custom containers and more.
-  * user-defined types, with or **without** registering that type 
-  * `std::unique_ptr`, `std::shared_ptr`, and optional support of other pointer types like `boost::shared_ptr`.
-  * custom `optional<T>` that works with references, and support for the inferior `std::optional`.
-  * C++17 support for variants and similar new types.
-- Lambda, function, and member function bindings are supported.
-- Intermediate type for checking if a variable exists.
-- Simple API that completely abstracts away the C stack API, including `protected_function` with the ability to use an error-handling function.
-- `operator[]`-style manipulation of tables
-- C++ type representations in Lua userdata as `usertype`s with guaranteed cleanup.
-- Customization points to allow your C++ objects to be pushed and retrieved from Lua as multiple consecutive objects, or anything else you desire!
-- Overloaded function calls: `my_function(1); my_function("Hello")` in the same Lua script route to different function calls based on parameters
-- Support for tables, nested tables, table iteration with `table.for_each` / `begin()` and `end()` iterators.
-- Zero string overhead for usertype function lookup.
-
-
-
-## Supported Compilers
-
-sol2 makes use of C++17 features. GCC 7.x.x and Clang 3.9.x (with `-std=c++1z` and appropriate standard library) or higher should be able to compile without problems. However, the officially supported and CI-tested compilers are:
-
-- GCC 7.x.x+ (MinGW 7.x.x+)
-- Clang 3.9.x+
-- Visual Studio 2017 Community (Visual C++ 15.0)+
-
-Please make sure you use the `-std=c++2a`, `-std=c++1z`, `-std=c++17` or better standard flags 
-(some of these flags are the defaults in later versions of GCC, such as 7+ and better).
-
-If you would like support for an older compiler (at the cost of some features), use the latest tagged sol2 branch. If you would like support for an even older compiler, feel free to contact me for a Custom Solution.
-
-sol2 is checked by-hand for other platforms as well, including Android-based builds with GCC and iOS-based builds out of XCode with Apple-clang. It should work on both of these platforms, so long as you have the proper standards flags. If something doesn't work or you need special options, you may need to look into the different ways to support the project to have it done for you!
-
-
-
-## Creating a single header
-
-You can grab a single header (and the single forward header) out of the library [here](https://github.com/ThePhD/sol2/tree/develop/single). For stable version, check the releases tab on GitHub for a provided single header file for maximum ease of use. A script called [`single.py`](https://github.com/ThePhD/sol2/blob/develop/single/single.py) is provided in the repository if there's some bleeding edge change that hasn't been published on the releases page. You can run this script to create a single file version of the library so you can only include that part of it. Check `single.py --help` for more info.
-
-If you use CMake, you can also configure and generate a project that will generate the `sol2_single_header` for you. You can also include the project using CMake. Run CMake for more details. Thanks @Nava2, @alkino, @mrgreywater and others for help with making the CMake build a reality.
-
-
-
-
-# Testing
-
-Testing turns on certain CI-only variables in the CMake to test a myriad of configuration options. You can generate the tests by running CMake and configuring `SOL2_TESTS`, `SOL2_TESTS_SINGLE`, `SOL2_TESTS_EXAMPLES`, and `SOL2_EXAMPLES` to be on. Make sure `SOL2_SINGLE` is also on.
-
-You will need any flavor of python3 and an available compiler. The testing suite will build its own version of Lua and LuaJIT, so you do not have to provide one (you may provide one with the `LUA_LOCAL_DIR` variable).
-
-
-
-# Presentations
-
-"A Sun For the Moon - A Zero-Overhead Lua Abstraction using C++"  
-ThePhD
-Lua Workshop 2016 - Mashape, San Francisco, CA  
-[Deck](https://github.com/ThePhD/sol2/blob/develop/documentation/presentation/2016.10.14%20-%20ThePhD%20-%20No%20Overhead%20C%20Abstraction.pdf)
-
-"Wrapping Lua C in C++ - Efficiently, Nicely, and with a Touch of Magic"  
-ThePhD
-Boston C++ Meetup November 2017 - CiC (Milk Street), Boston, MA  
-[Deck](https://github.com/ThePhD/sol2/blob/develop/documentation/presentation/2017.11.08%20-%20ThePhD%20-%20Wrapping%20Lua%20C%20in%20C%2B%2B.pdf)
-
-"Biting the CMake Bullet"  
-ThePhD
-Boston C++ Meetup February 2018 - CiC (Main Street), Cambridge, MA  
-[Deck](https://github.com/ThePhD/sol2/blob/develop/documentation/presentation/2018.02.06%20-%20ThePhD%20-%20Biting%20the%20CMake%20Bullet.pdf)
-
-"Compile Fast, Run Faster, Scale Forever: A look into the sol2 Library"  
-ThePhD
-C++Now 2018 - Hudson Commons, Aspen Physics Center, Aspen, Colorado  
-[Deck](https://github.com/ThePhD/sol2/blob/develop/documentation/presentation/2018.05.10%20-%20ThePhD%20-%20Compile%20Fast%2C%20Run%20Faster%2C%20Scale%20Forever.pdf)
-
-"Scripting at the Speed of Thought: Using Lua in C++ with sol2"  
-ThePhD
-CppCon 2018 - 404 Keystone, Meydenbauer Center, Aspen, Colorado  
-[Deck](https://github.com/ThePhD/sol2/blob/develop/documentation/presentation/2018.09.28%20-%20ThePhD%20-%20Scripting%20at%20the%20Speed%20of%20Thought.pdf)
-
-"The Plan for Tomorrow: Compile-Time Extension Points in C++"
-ThePhD
-C++Now 2019 - Flug Auditorium, Aspen Physics Center, Aspen, Colorado
-[Deck](https://github.com/ThePhD/sol2/blob/develop/documentation/presentation/2019.05.10%20-%20ThePhD%20-%20The%20Plan%20for%20Tomorrow%20-%20Compile-Time%20Extension%20Points%20in%20C%2b%2b.pdf)
-
-
-
-
-# License
-
-sol2 is distributed with an MIT License. You can see LICENSE.txt for more info.
-
-If you need a custom solution, [feel free to reach out](https://soasis.org/contact/opensource/).
+Sol-N builds on Sol by Rapptz, ThePhD and contributors under the [MIT license](LICENSE.txt). [Original upstream README](README.upstream.md) · [Upstream repository](https://github.com/ThePhD/sol2)
