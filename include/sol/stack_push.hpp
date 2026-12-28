@@ -662,6 +662,8 @@ namespace sol { namespace stack {
 
 	template <typename T>
 	struct unqualified_pusher<user<T>> {
+		inline static unsigned char token;
+
 		template <bool with_meta = true, typename Key, typename... Args>
 		static int push_with(lua_State* L, Key&& name, Args&&... args) {
 #if SOL_IS_ON(SOL_SAFE_STACK_CHECK)
@@ -669,12 +671,29 @@ namespace sol { namespace stack {
 #endif // make sure stack doesn't overflow
        // A dumb pusher
 			T* data = detail::user_allocate<T>(L);
-			if (with_meta) {
+			if constexpr (with_meta) {
 				// Make sure we have a plain GC set for this data
 #if SOL_IS_ON(SOL_SAFE_STACK_CHECK)
-				luaL_checkstack(L, 1, detail::not_enough_stack_space_generic);
+				luaL_checkstack(L, 2, detail::not_enough_stack_space_generic);
 #endif // make sure stack doesn't overflow
-				if (luaL_newmetatable(L, name) != 0) {
+				bool create;
+				if constexpr (std::is_same_v<meta::unqualified_t<Key>, std::nullptr_t>) {
+					// Different closure types can have identical compiler-generated names.
+					// Key default finalizers by the actual type, independent of RTTI.
+					create = lua_rawgetp(L, LUA_REGISTRYINDEX, &token) == LUA_TNIL;
+					if (create) {
+						lua_pop(L, 1);
+						lua_createtable(L, 0, 2);
+						lua_pushvalue(L, -1);
+						lua_rawsetp(L, LUA_REGISTRYINDEX, &token);
+						lua_pushstring(L, usertype_traits<meta::unqualified_t<T>>::user_gc_metatable().c_str());
+						lua_setfield(L, -2, "__name");
+					}
+				}
+				else {
+					create = luaL_newmetatable(L, name) != 0;
+				}
+				if (create) {
 					lua_CFunction cdel = detail::user_alloc_destroy<T>;
 					lua_pushcclosure(L, cdel, 0);
 					lua_setfield(L, -2, "__gc");
@@ -694,33 +713,27 @@ namespace sol { namespace stack {
 			}
 			else if constexpr (std::is_same_v<meta::unqualified_t<Arg>, no_metatable_t>) {
 				(void)arg;
-				const auto name = &usertype_traits<meta::unqualified_t<T>>::user_gc_metatable()[0];
-				return push_with<false>(L, name, std::forward<Args>(args)...);
+				return push_with<false>(L, nullptr, std::forward<Args>(args)...);
 			}
 			else {
-				const auto name = &usertype_traits<meta::unqualified_t<T>>::user_gc_metatable()[0];
-				return push_with(L, name, std::forward<Arg>(arg), std::forward<Args>(args)...);
+				return push_with(L, nullptr, std::forward<Arg>(arg), std::forward<Args>(args)...);
 			}
 		}
 
 		static int push(lua_State* L, const user<T>& u) {
-			const auto name = &usertype_traits<meta::unqualified_t<T>>::user_gc_metatable()[0];
-			return push_with(L, name, u.value);
+			return push_with(L, nullptr, u.value);
 		}
 
 		static int push(lua_State* L, user<T>&& u) {
-			const auto name = &usertype_traits<meta::unqualified_t<T>>::user_gc_metatable()[0];
-			return push_with(L, name, std::move(u.value()));
+			return push_with(L, nullptr, std::move(u.value()));
 		}
 
 		static int push(lua_State* L, no_metatable_t, const user<T>& u) {
-			const auto name = &usertype_traits<meta::unqualified_t<T>>::user_gc_metatable()[0];
-			return push_with<false>(L, name, u.value());
+			return push_with<false>(L, nullptr, u.value());
 		}
 
 		static int push(lua_State* L, no_metatable_t, user<T>&& u) {
-			const auto name = &usertype_traits<meta::unqualified_t<T>>::user_gc_metatable()[0];
-			return push_with<false>(L, name, std::move(u.value()));
+			return push_with<false>(L, nullptr, std::move(u.value()));
 		}
 	};
 
