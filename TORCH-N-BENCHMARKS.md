@@ -1,5 +1,60 @@
 # Torch-N migration benchmarks
 
+## In plain language
+
+Torch-N went from taking about **136–139 milliseconds to train on the
+test workload to about 3 milliseconds**. For recognizing digits with
+the trained model, it went from about **153 milliseconds to about
+1.4–1.5 milliseconds**. That is roughly **45–46× faster training**
+and **104–109× faster inference** from the early CPU prototype to the
+optimized build.
+
+On the same test, optimized Torch-N and PyTorch were close on training.
+Torch-N had a slightly lower middle time across runs, and the timing
+ranges overlapped. PyTorch was quicker at recognizing digits. The
+benchmark checked that the numerical results agreed.
+
+Most of the end-to-end gain came as Torch-N adopted Apple’s optimized CPU
+math library and improved its training code. Sol-N helped by letting
+Torch-N keep its data in the new bindings for longer. In a separate
+same-executable test that switched only the training route, the Sol-N
+route used **9–11% less CPU time for MNIST training**.
+[Paired Sol-N comparison](PHASE7.md#torch-n-and-pytorch)
+
+## Overall CPU comparison
+
+Median time in milliseconds. Lower is better. Training covers ten Adam
+updates on the same 128-image batch. Inference covers twenty passes of
+128 images. The tests used Float64 and one CPU thread on an Apple M4 Max.
+
+| Implementation | Training (ms) | Inference (ms) |
+| --- | ---: | ---: |
+| Early Torch-N, Torch7 scalar TH, Lua 5.5.1 | 136.093 | 153.100 |
+| Early Torch-N, Torch7 scalar TH, LuaJIT | 139.120 | 153.315 |
+| Optimized Torch-N, Accelerate and Sol-N, Lua 5.5.1 | 3.029 | 1.469 |
+| Optimized Torch-N, Accelerate and Sol-N, LuaJIT | 3.032 | 1.412 |
+| PyTorch 2.16.0 CPU reference | 3.216 | 1.289 |
+
+- **Compared with the early CPU prototype**, Lua 5.5.1 improved by
+  44.9× in training and 104.2× in inference. LuaJIT improved by 45.9×
+  and 108.6×, respectively.
+- **Compared with PyTorch**, optimized Torch-N's training median was
+  about 6% lower on either Lua runtime. PyTorch's inference median
+  was 9–12% lower than Torch-N's.
+
+The early baseline uses Torch7's scalar TH kernels inside the original
+Torch-N prototype, with seven measured samples per runtime. It represents
+an earlier Torch-N build. There is no standalone stock Torch7 run in this
+comparison. The optimized rows pool 14 samples per runtime and the
+contemporary PyTorch reference pools 28. The early and optimized
+measurements were collected in separate benchmark rounds, so the total
+speedup reflects several changes across the project. [Early benchmark
+report](https://github.com/WinLua/Torch-N/blob/21b8c9f1a6527acc42abbc21c18604fd7df8ba2c/RUNTIME-RESULTS.md)
+· [Early raw samples](maintenance/torch-n/early-scalar-mnist.csv)
+· [Optimized benchmark report](https://github.com/WinLua/Torch-N/blob/30cfb39d7eefaf48f45f534f32fb26229188fdb7/TRAINING-RESULTS.md)
+
+## What changed during the migration
+
 These measurements come from the committed Torch-N CPU upgrade at
 [`30cfb39`](https://github.com/WinLua/Torch-N/tree/30cfb39d7eefaf48f45f534f32fb26229188fdb7).
 They were collected on an Apple M4 Max using one CPU thread and Float64.
