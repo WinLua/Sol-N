@@ -26,7 +26,7 @@ Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. C
 
 ## Phase 4 — XMake and packaging
 
-Introduce XMake for dependency selection, builds, tests, benchmarks and cross-compilation. Preserve CMake and direct header consumption. Verify clean builds before proposing an Xrepo package named `sol-n`.
+[Build instructions and measurements](PHASE4.md). XMake builds the smoke test, regression suite and benchmarks. The [local Xrepo recipe](xrepo/README.md) supports Lua 5.5.1, LuaJIT and application-provided Lua. CMake and direct header use remain supported. Native Windows and Linux verification and public registry submission remain open.
 
 ## Phase 5 — Language standards
 

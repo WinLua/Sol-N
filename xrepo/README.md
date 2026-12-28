@@ -19,7 +19,8 @@ xrepo install -y -f 'lua=none' 'sol-n 0.1.0'
 
 If `xrepo` is not on PATH, use `xmake lua private.xrepo` in its place.
 The default `lua=lua55` requests Lua 5.5.1. `luajit` requests the pinned
-LuaJIT package. `none` installs only the headers, allowing the application to
+LuaJIT package. On native Apple Silicon the local `sol-n-luajit` recipe builds
+the static library with the upstream Makefile. See the [regression results](../PHASE4.md). `none` installs only the headers, allowing the application to
 provide its own Lua headers and library. Use a single Lua ABI throughout an
 application. Remove the registration with `xmake repo --remove --global sol-n-local`.
 
@@ -46,18 +47,18 @@ The example registers the local repository itself, so no global registration is
 needed. From `Sol-N/xrepo/example` run
 
 ```sh
-xmake f -y
-xmake
-xmake run sol-n-example
+xmake f -P . -y
+xmake build -P .
+xmake run -P . sol-n-example
 ```
 
 The program prints `Sol-N consumer PASS`. To select another runtime, set
 `SOL_N_LUA` to `luajit` or `none` before configuring and building. For example
 
 ```sh
-SOL_N_LUA=luajit xmake f -c -y
-SOL_N_LUA=luajit xmake
-SOL_N_LUA=luajit xmake run sol-n-example
+SOL_N_LUA=luajit xmake f -P . -c -y
+SOL_N_LUA=luajit xmake build -P .
+SOL_N_LUA=luajit xmake run -P . sol-n-example
 ```
 
 Repeat with `SOL_N_LUA=none` to verify the header-only package with a
