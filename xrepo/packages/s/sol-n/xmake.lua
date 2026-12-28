@@ -12,7 +12,11 @@ package("sol-n")
         if runtime == "lua55" then
             package:add("deps", "lua 5.5.1")
         elseif runtime == "luajit" then
-            package:add("deps", "luajit 2.1.0-beta4.20260109")
+            if package:is_plat("macosx") and package:is_arch("arm64") then
+                package:add("deps", "sol-n-luajit 2.1.20260109")
+            else
+                package:add("deps", "luajit 2.1.0-beta4.20260109")
+            end
         end
     end)
     on_install(function (package)

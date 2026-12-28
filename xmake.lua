@@ -46,7 +46,13 @@ local prefix = get_config("lua_prefix") or ""
 local catch = get_config("catch_prefix") or ""
 local lua = vm == "luajit" and "luajit" or "lua"
 if prefix == "" then
-    add_requires(vm == "luajit" and "luajit 2.1.0-beta4.20260109" or "lua 5.5.1", {system = false})
+    if vm == "luajit" and is_plat("macosx") and is_arch("arm64") then
+        add_repositories("sol-n-local " .. path.absolute("xrepo", os.scriptdir()))
+        lua = "sol-n-luajit"
+        add_requires("sol-n-luajit 2.1.20260109", {system = false})
+    else
+        add_requires(vm == "luajit" and "luajit 2.1.0-beta4.20260109" or "lua 5.5.1", {system = false})
+    end
 end
 if has_config("regression") and catch == "" then
     add_requires("catch2 3.16.1", {system = false})
