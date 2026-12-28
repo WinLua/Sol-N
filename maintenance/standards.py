@@ -5,6 +5,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import shlex
 import statistics
 import subprocess
 import sys
@@ -45,6 +46,37 @@ def configure(args, vm, std):
     return cmd
 
 
+def pch_commands(args, vm, std):
+    # XMake 3.1.3 omits -include-pch from compile_commands.json. Capture the
+    # actual Clang commands so a textual include cannot masquerade as PCH reuse.
+    out = args.output / f"{vm}-{std}" / "pch"
+    out.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, XMAKE_CONFIGDIR=str(out / "config"))
+    flags = [f"--lua_runtime={vm}", f"--cppstd=cxx{std}", "--pch=y"]
+    if args.prefixes:
+        flags.append(f"--lua_prefix={args.prefixes / vm}")
+    subprocess.run([args.xmake, "f", "-c", "-y", "-m", "release", "-o", str(out), *flags],
+                   check=True, env=env)
+    log = subprocess.check_output([args.xmake, "build", "-rv", "sol-smoke"], env=env, text=True)
+    (out / "build.log").write_text(log)
+    subprocess.run([args.xmake, "run", "sol-smoke"], check=True, env=env)
+    cmds = [shlex.split(line) for line in log.splitlines() if " -c " in line and " -o " in line]
+    producers = [cmd for cmd in cmds if "c++-header" in cmd]
+    consumers = [cmd for cmd in cmds if "-include-pch" in cmd]
+    if len(producers) != 1 or len(consumers) != 1:
+        raise RuntimeError(f"Expected Clang PCH creation and reuse in {out / 'build.log'}")
+    create, reuse = producers[0], consumers[0]
+    artifact = create[create.index("-o") + 1]
+    if (reuse[reuse.index("-include-pch") + 1] != artifact or not Path(artifact).is_file()
+            or any(f"-std=c++{std}" not in cmd for cmd in (create, reuse))):
+        raise RuntimeError(f"Invalid PCH commands in {out / 'build.log'}")
+    # Keep timed files separate from XMake-managed artifacts.
+    create[create.index("-o") + 1] = str(out / "timed.pch")
+    reuse[reuse.index("-include-pch") + 1] = str(out / "timed.pch")
+    reuse[reuse.index("-o") + 1] = str(out / "timed.o")
+    return create, reuse
+
+
 def measure(cmd):
     start = time.perf_counter()
     pid = os.posix_spawnp(cmd[0], cmd, os.environ)
@@ -64,6 +96,7 @@ def main():
     parser.add_argument("--baseline-include", type=Path, help="Also measure a second Sol include tree")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--measure-only", action="store_true", help="Skip the regression builds and tests")
+    parser.add_argument("--pch", action="store_true", help="Also time Clang PCH generation and reuse")
     parser.add_argument("--samples", type=int, default=3)
     args = parser.parse_args()
     if sys.platform not in ("darwin", "linux") or args.samples < 1 or args.jobs < 1:
@@ -78,7 +111,18 @@ def main():
     os.chdir(ROOT)
     commands = {}
     for vm, std in CASES:
-        current = configure(args, vm, std)
+        if not (args.measure_only and args.pch):
+            current = configure(args, vm, std)
+        if args.pch:
+            create, reuse = pch_commands(args, vm, std)
+            # Match the real compiler's include search flags for all variants.
+            current = reuse.copy()
+            for flag in ("-include-pch", "-include"):
+                pos = current.index(flag)
+                del current[pos:pos + 2]
+            current[current.index("-o") + 1] = str(args.output / f"{vm}-{std}" / "timed.o")
+            commands[vm, std, "pch-create"] = create
+            commands[vm, std, "pch-reuse"] = reuse
         commands[vm, std, "current"] = current
         if args.baseline_include:
             baseline = current.copy()
@@ -86,7 +130,7 @@ def main():
             commands[vm, std, "baseline"] = baseline
     samples = {key: [] for key in commands}
     with (args.output / "compile.csv").open("w", newline="") as stream:
-        writer = csv.writer(stream)
+        writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["runtime", "standard", "headers", "sample", "seconds", "peak_rss_mib"])
         for index in range(args.samples + 1):
             for key in commands if index % 2 == 0 else reversed(commands):

@@ -34,6 +34,11 @@ option("benchmarks")
     set_showmenu(true)
     set_description("Build the binding microbenchmark")
 option_end()
+option("pch")
+    set_default(false)
+    set_showmenu(true)
+    set_description("Use a precompiled header for sol-smoke only")
+option_end()
 option("cppstd")
     set_default("cxx17")
     set_values("cxx17", "cxx20", "cxx23", "cxx26")
@@ -85,6 +90,9 @@ end
 
 executable("sol-smoke")
     add_files("maintenance/smoke.cpp")
+    if has_config("pch") then
+        set_pcxxheader("maintenance/pch.hpp")
+    end
     add_defines(vm == "luajit" and "SOL_N_EXPECT_JIT" or "SOL_N_EXPECT_55")
     add_tests("binding")
 target_end()
