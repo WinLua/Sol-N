@@ -32,6 +32,10 @@ Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. C
 
 [Phase 5 results and reproduction](PHASE5.md). Retain C++17 compatibility. Prefer C++20 for new development, test C++23 and probe C++26 features separately. Use feature tests and fallbacks. Prioritize demonstrated compatibility issues such as #1762 before considering concepts, span, source locations, expected, ranges or mdspan. Keep reflection (#1731) experimental. Require API regression tests and compile-cost comparisons for each change.
 
+## Phase 5B — Precompiled headers and include costs
+
+[Measurements and XMake instructions](PHASE5B.md). Keep precompiled headers opt-in. Preserve independent header tests and compare the cost of creating and reusing the header before adopting it in a new target.
+
 ## Phase 6 — Compilation and performance
 
 Investigate upstream’s `feature/non-header-only` work independently. Evaluate optional static/shared builds and modules against the default headers. Compare clean and incremental builds, peak memory, binary size, calls in both directions, properties, usertype allocation and GC against the baseline, LuaBridge3 and direct Lua C API with matched compiler settings.
