@@ -1,3 +1,11 @@
+# Sol-N
+
+WinLua's maintenance branch for [Sol3](https://github.com/ThePhD/sol2), the C++ Lua bindings by Rapptz, ThePhD and contributors. The headers here still match upstream. Lua 5.5 support is under review. The original [MIT license](LICENSE.txt) applies.
+
+[Roadmap](ROADMAP.md) | [Test baseline](BASELINE.md) | [Community review](UPSTREAM.md) | [Contributing](maintenance/CONTRIBUTING.md)
+
+## Upstream README
+
 # sol2
 
 [![Documentation Status](https://readthedocs.org/projects/sol2/badge/?version=latest)](http://sol2.readthedocs.io/en/latest/?badge=latest)
