@@ -12,12 +12,13 @@ permissions:
 
 jobs:
   consumer:
-    name: ${{ matrix.platform }} / ${{ matrix.runtime }} / C++17
+    name: ${{ matrix.platform }} / ${{ matrix.runtime }} / C++${{ matrix.standard }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
+        standard: [20, 23, 17]
         platform: [Windows x64, Windows ARM64, Linux x64]
         runtime: [lua55, luajit]
         include:
@@ -42,6 +43,7 @@ jobs:
             sha256: 802b1565d5478adfca1108b40f3b14e05db8dec93dcaeb2c1426fa12032f66de
     env:
       SOL_N_LUA: ${{ matrix.runtime }}
+      CPP_STANDARD: ${{ matrix.standard }}
       TARGET_PLATFORM: ${{ matrix.xmake_platform }}
       TARGET_ARCH: ${{ matrix.xmake_arch }}
       XMAKE_STATS: 'false'
@@ -87,10 +89,10 @@ jobs:
           xmake repo --add --global sol-n-local (Join-Path $env:GITHUB_WORKSPACE 'xrepo')
           xmake lua private.xrepo install -y --build -p $env:TARGET_PLATFORM -a $env:TARGET_ARCH `
             -f "lua='$env:SOL_N_LUA'" 'sol-n 0.2.0'
-      - name: Build and run the C++17 consumer
+      - name: Build and run the C++${{ matrix.standard }} consumer
         working-directory: xrepo/example
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          xmake f -P . -c -y -p $env:TARGET_PLATFORM -a $env:TARGET_ARCH
+          xmake f -P . -c -y -p $env:TARGET_PLATFORM -a $env:TARGET_ARCH "--cppstd=cxx$env:CPP_STANDARD"
           xmake build -P . -v
           xmake run -P . sol-n-example

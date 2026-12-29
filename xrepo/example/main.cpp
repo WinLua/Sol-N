@@ -3,9 +3,18 @@
 #include <string>
 
 #ifdef _MSVC_LANG
-static_assert(_MSVC_LANG == 201703L, "Expected C++17");
+constexpr long cpp_version = _MSVC_LANG;
 #else
-static_assert(__cplusplus == 201703L, "Expected C++17");
+constexpr long cpp_version = __cplusplus;
+#endif
+
+// C++23 preview modes may report a provisional value.
+#if SOL_N_CXX_STANDARD == 23
+static_assert(cpp_version > 202002L, "Expected C++23 mode");
+#elif SOL_N_CXX_STANDARD == 20
+static_assert(cpp_version == 202002L, "Expected C++20 mode");
+#else
+static_assert(cpp_version == 201703L, "Expected C++17 mode");
 #endif
 
 #if defined(SOL_N_EXPECT_LUAJIT)
@@ -26,5 +35,5 @@ int main() {
     lua.set_function("twice", [](int n) { return n * 2; });
     auto result = lua.safe_script("local a=twice(21); assert(a>41 and a==42); return a", sol::script_pass_on_error);
     if (!result.valid() || result.get<int>() != 42) return 1;
-    std::cout << "Sol-N consumer PASS\n";
+    std::cout << "Sol-N consumer PASS (C++" << SOL_N_CXX_STANDARD << ")\n";
 }
