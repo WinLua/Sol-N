@@ -61,14 +61,21 @@ jobs:
           $work = Join-Path $env:RUNNER_TEMP 'sol-n-xrepo'
           $directory = Join-Path $work 'bin'
           New-Item -ItemType Directory -Force -Path $directory | Out-Null
-          $executable = Join-Path $directory ($IsWindows ? 'xmake.exe' : 'xmake')
+          $bundle = Join-Path $directory ($IsWindows ? 'xmake.exe' : 'xmake-bundle')
           $release = 'v3.1.3'
-          curl --fail --location --silent --show-error --retry 3 --output $executable `
+          curl --fail --location --silent --show-error --retry 3 --output $bundle `
             "https://github.com/xmake-io/xmake/releases/download/$release/xmake-bundle-$release.$env:XMAKE_ASSET"
-          if ((Get-FileHash -Algorithm SHA256 $executable).Hash -ne $env:XMAKE_SHA256) {
+          if ((Get-FileHash -Algorithm SHA256 $bundle).Hash -ne $env:XMAKE_SHA256) {
               throw 'Xmake bundle SHA-256 mismatch'
           }
-          if ($IsLinux) { chmod +x $executable }
+          $executable = $bundle
+          if ($IsLinux) {
+              # Bash handles the Cosmopolitan launcher on kernels without APE registration.
+              $executable = Join-Path $directory 'xmake'
+              @('#!/usr/bin/env bash', 'exec "$(dirname "$0")/xmake-bundle" "$@"') |
+                  Set-Content -Path $executable
+              chmod +x $executable $bundle
+          }
           & $executable --version
           $directory >> $env:GITHUB_PATH
           "XMAKE_GLOBALDIR=$(Join-Path $work 'global')" >> $env:GITHUB_ENV
