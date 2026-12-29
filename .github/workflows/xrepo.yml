@@ -1,0 +1,89 @@
+name: Xrepo consumer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    name: ${{ matrix.platform }} / ${{ matrix.runtime }} / C++17
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [Windows x64, Windows ARM64, Linux x64]
+        runtime: [lua55, luajit]
+        include:
+          - platform: Windows x64
+            runner: windows-2025
+            xmake_platform: windows
+            xmake_arch: x64
+            asset: win64.exe
+            sha256: f8171a7132e9a7f6bf00e587fc6709266b179d3ada80a5c23a6731eee1af6974
+          - platform: Windows ARM64
+            runner: windows-11-arm
+            xmake_platform: windows
+            xmake_arch: arm64
+            asset: arm64.exe
+            sha256: fef3512cc9eafa68f243f9173d8dae6928a783a3f539a1754c8e37a973b7008c
+          - platform: Linux x64
+            runner: ubuntu-24.04
+            xmake_platform: linux
+            xmake_arch: x86_64
+            # This bundle runs on the glibc shipped with Ubuntu 24.04.
+            asset: cosmocc
+            sha256: 802b1565d5478adfca1108b40f3b14e05db8dec93dcaeb2c1426fa12032f66de
+    env:
+      SOL_N_LUA: ${{ matrix.runtime }}
+      TARGET_PLATFORM: ${{ matrix.xmake_platform }}
+      TARGET_ARCH: ${{ matrix.xmake_arch }}
+      XMAKE_STATS: 'false'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Xmake 3.1.3
+        env:
+          XMAKE_ASSET: ${{ matrix.asset }}
+          XMAKE_SHA256: ${{ matrix.sha256 }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $work = Join-Path $env:RUNNER_TEMP 'sol-n-xrepo'
+          $directory = Join-Path $work 'bin'
+          New-Item -ItemType Directory -Force -Path $directory | Out-Null
+          $executable = Join-Path $directory ($IsWindows ? 'xmake.exe' : 'xmake')
+          $release = 'v3.1.3'
+          curl --fail --location --silent --show-error --retry 3 --output $executable `
+            "https://github.com/xmake-io/xmake/releases/download/$release/xmake-bundle-$release.$env:XMAKE_ASSET"
+          if ((Get-FileHash -Algorithm SHA256 $executable).Hash -ne $env:XMAKE_SHA256) {
+              throw 'Xmake bundle SHA-256 mismatch'
+          }
+          if ($IsLinux) { chmod +x $executable }
+          & $executable --version
+          $directory >> $env:GITHUB_PATH
+          "XMAKE_GLOBALDIR=$(Join-Path $work 'global')" >> $env:GITHUB_ENV
+          "XMAKE_PKG_INSTALLDIR=$(Join-Path $work 'packages')" >> $env:GITHUB_ENV
+          "XMAKE_PKG_CACHEDIR=$(Join-Path $work 'cache')" >> $env:GITHUB_ENV
+      - name: Install Sol-N 0.2.0 with Xrepo
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          xmake repo --add --global sol-n-local (Join-Path $env:GITHUB_WORKSPACE 'xrepo')
+          xmake lua private.xrepo install -y --build -p $env:TARGET_PLATFORM -a $env:TARGET_ARCH `
+            -f "lua='$env:SOL_N_LUA'" 'sol-n 0.2.0'
+      - name: Build and run the C++17 consumer
+        working-directory: xrepo/example
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          xmake f -P . -c -y -p $env:TARGET_PLATFORM -a $env:TARGET_ARCH
+          xmake build -P . -v
+          xmake run -P . sol-n-example

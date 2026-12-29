@@ -65,4 +65,7 @@ Repeat with `SOL_N_LUA=none` to verify the header-only package with a
 consumer-supplied Lua. Set the variable consistently on each command.
 
 On macOS ARM64 with Xmake 3.1.3, all three Xrepo install commands passed and
-the C++17 example built and ran with each configuration.
+the C++17 example built and ran with each configuration. The
+[Xrepo consumer workflow](https://github.com/WinLua/Sol-N/actions/workflows/xrepo.yml)
+installs the tagged package and runs the example with Lua 5.5.1 and LuaJIT on
+Windows x64, Windows ARM64, and Linux x64.

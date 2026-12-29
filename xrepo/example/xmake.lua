@@ -13,5 +13,9 @@ target("sol-n-example")
     add_packages("sol-n")
     if runtime == "none" then
         add_packages("consumer-lua")
+    elseif runtime == "luajit" then
+        add_defines("SOL_N_EXPECT_LUAJIT")
+    else
+        add_defines("SOL_N_EXPECT_LUA55")
     end
 target_end()
