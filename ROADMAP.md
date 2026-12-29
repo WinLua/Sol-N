@@ -31,13 +31,13 @@ Review the 18 initially open submissions individually, refreshing the list befor
 
 ## Phase 3 — Runtime compatibility
 
-[Integration results and branch map](PHASE3.md). The macOS suites passed in Phase 3. Native Windows coverage was added later under [Release qualification](#release-qualification).
+[Integration results and branch map](PHASE3.md). The macOS suites passed in Phase 3. Native Windows and Linux coverage was added later under [Release qualification](#release-qualification).
 
 Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. Check allocator seed behavior, GC, finalizers, ownership, exceptions, numerical conversions, coroutines and LuaJIT. Keep older API paths covered. Retire the WinLua overlay only after a pinned replacement passes equivalent tests.
 
 ## Phase 4 — XMake and packaging
 
-[Build instructions and measurements](PHASE4.md). XMake builds the smoke test, regression suite and benchmarks. The [local Xrepo recipe](xrepo/README.md) supports Lua 5.5.1, LuaJIT and application-provided Lua. CMake and direct header use remain supported. Native Linux verification for Lua 5.5.1 and LuaJIT and public registry submission remain open.
+[Build instructions and measurements](PHASE4.md). XMake builds the smoke test, regression suite and benchmarks. The [local Xrepo recipe](xrepo/README.md) supports Lua 5.5.1, LuaJIT and application-provided Lua. CMake and direct header use remain supported. Public registry submission remains open.
 
 ## Phase 5 — Language standards
 
@@ -71,13 +71,17 @@ and runs a separate C++17 consumer against the installed Sol-N headers.
 The jobs check the executable architecture before running the binaries.
 [First passing Windows matrix](https://github.com/WinLua/Sol-N/actions/runs/52446162542)
 
+[Linux Actions](https://github.com/WinLua/Sol-N/actions/workflows/ubuntu.yml)
+runs the same checks and installed-header consumer on Ubuntu 24.04 x64
+with Clang 18. Both Lua runtimes build from pinned source and the jobs
+verify each ELF executable is x86-64 before running the tests.
+[First passing Linux matrix](https://github.com/WinLua/Sol-N/actions/runs/52449552998)
+
 ## Deferred follow-ups
 
 The numbered Sol-N roadmap ends with the Torch-N CPU handoff. The following
 items are recorded for later work.
 
-- **Native Linux testing.** Run the regression suites and a consumer smoke
-  test on Linux x64 with Lua 5.5.1 and LuaJIT.
 - **Stock Torch7 CPU benchmark.** Run an identified upstream Torch7 release
   on the same host and equivalent workloads alongside Torch-N and PyTorch.
   Match precision, thread count, model inputs, and timing boundaries.
