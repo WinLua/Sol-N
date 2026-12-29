@@ -30,9 +30,9 @@ Run the included non-destructible pointee regression and add a collection counte
 
 Author glebm, revision `74a3aa053e1e23f412f71658362e9c9b781f859c`.
 
-**Defer pending reproduction.** Removes conditional `noexcept` for Clang versions before 19.1 in two call paths. The compiler check is broad and changes exception specifications. Apple Clang version numbering also needs separate consideration.
+**Narrowed for Linux Clang 18.** The Ubuntu 24.04 XMake matrix reproduced the function-pointer conversion error in the existing read-only binding regression on both Lua runtimes. The workaround omits the dependent `noexcept` on the two member-variable callback entry points for upstream Clang 18. The underlying calls keep their exception specifications. Apple Clang and other compiler versions keep the original entry-point signatures.
 
-Compile the original #1581 reproduction with affected Clang versions and current Clang. Test throwing and nonthrowing callbacks before deciding whether to narrow the guard.
+[Reproducing CI run](https://github.com/WinLua/Sol-N/actions/runs/52448973466).
 
 ## [#1630](https://github.com/ThePhD/sol2/pull/1630) · Variadic result assignment
 
