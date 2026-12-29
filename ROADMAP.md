@@ -31,13 +31,13 @@ Review the 18 initially open submissions individually, refreshing the list befor
 
 ## Phase 3 — Runtime compatibility
 
-[Integration results and branch map](PHASE3.md). The native Mac suites passed. Native Windows execution and Linux qualification remain open.
+[Integration results and branch map](PHASE3.md). The macOS suites passed in Phase 3. Native Windows coverage was added later under [Release qualification](#release-qualification).
 
 Reconcile WinLua’s Lua 5.5 overlay with PR #1723 and issues #1721 and #1747. Check allocator seed behavior, GC, finalizers, ownership, exceptions, numerical conversions, coroutines and LuaJIT. Keep older API paths covered. Retire the WinLua overlay only after a pinned replacement passes equivalent tests.
 
 ## Phase 4 — XMake and packaging
 
-[Build instructions and measurements](PHASE4.md). XMake builds the smoke test, regression suite and benchmarks. The [local Xrepo recipe](xrepo/README.md) supports Lua 5.5.1, LuaJIT and application-provided Lua. CMake and direct header use remain supported. Native Windows and Linux verification and public registry submission remain open.
+[Build instructions and measurements](PHASE4.md). XMake builds the smoke test, regression suite and benchmarks. The [local Xrepo recipe](xrepo/README.md) supports Lua 5.5.1, LuaJIT and application-provided Lua. CMake and direct header use remain supported. Native Linux verification for Lua 5.5.1 and LuaJIT and public registry submission remain open.
 
 ## Phase 5 — Language standards
 
@@ -62,15 +62,22 @@ tested header-only bindings, compatibility fixes, build guides and
 [Torch-N case study](TORCH-N-BENCHMARKS.md). Git release tags and Xrepo
 recipe versions have separate numbering.
 
+## Release qualification
+
+[Windows Actions](https://github.com/WinLua/Sol-N/actions/workflows/windows.yml)
+checks Windows x64 and ARM64 with both Lua 5.5.1 and LuaJIT. Each job uses
+WinLua's pinned LLVM-MinGW toolchain, runs 26 C++20 XMake checks, and builds
+and runs a separate C++17 consumer against the installed Sol-N headers.
+The jobs check the executable architecture before running the binaries.
+[First passing Windows matrix](https://github.com/WinLua/Sol-N/actions/runs/52446162542)
+
 ## Deferred follow-ups
 
 The numbered Sol-N roadmap ends with the Torch-N CPU handoff. The following
 items are recorded for later work.
 
-- **Native Windows and Linux testing.** Run the regression suites and a
-  consumer smoke test on Windows x64, Windows ARM64, and Linux x64 with Lua
-  5.5.1 and LuaJIT. Report native execution separately from the existing
-  Windows cross-builds. See the [CPU qualification report](PHASE7.md).
+- **Native Linux testing.** Run the regression suites and a consumer smoke
+  test on Linux x64 with Lua 5.5.1 and LuaJIT.
 - **Stock Torch7 CPU benchmark.** Run an identified upstream Torch7 release
   on the same host and equivalent workloads alongside Torch-N and PyTorch.
   Match precision, thread count, model inputs, and timing boundaries.

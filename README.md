@@ -13,7 +13,7 @@ Sol-N is WinLua’s maintained fork of Sol3, the MIT-licensed C++ bindings for L
 | C++23 | Qualified on the configuration below | 26/26 | 26/26 |
 | C++26 | Experimental compiler mode | 26/26 | 26/26 |
 
-The 208 XMake checks ran on macOS ARM64 with Apple Clang 21. GCC 16.2 also passed focused C++23 and C++26 checks for the `std::optional` compatibility fix. CMake passed 25 checks on each runtime and its installed package worked in a separate C++20 consumer. Windows x64 and ARM64 smoke builds cross-linked with LLVM-MinGW. Native Windows and Linux execution remain open. [Compiler and runtime matrix](PHASE5.md) · [CMake and XMake results](PHASE4.md)
+The 208 XMake checks ran on macOS ARM64 with Apple Clang 21. GCC 16.2 also passed focused C++23 and C++26 checks for the `std::optional` compatibility fix. CMake passed 25 checks on each runtime and its installed package worked in a separate C++20 consumer. Native GitHub Actions jobs passed 26/26 C++20 checks and a separate installed-header C++17 consumer on Windows x64 and ARM64 with both Lua runtimes. Native Linux qualification for these runtimes remains open. [Compiler and runtime matrix](PHASE5.md) · [CMake and XMake results](PHASE4.md) · [Windows Actions](https://github.com/WinLua/Sol-N/actions/workflows/windows.yml)
 
 ## Quick start
 
