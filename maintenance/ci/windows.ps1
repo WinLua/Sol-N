@@ -183,7 +183,7 @@ try {
 
 $consumer = Join-Path $work 'consumer.exe'
 $consumerArguments = @('-std=c++17', '-O2', '-static', '-I', (Join-Path $installed 'include'),
-    '-I', $luaInclude, (Join-Path $PSScriptRoot 'windows-consumer.cpp'),
+    '-I', $luaInclude, (Join-Path $PSScriptRoot 'consumer.cpp'),
     (Join-Path $luaLibrary "lib$luaLink.a"), '-o', $consumer)
 if ($Runtime -eq 'luajit') {
     $consumerArguments += @('-DSOL_N_EXPECT_JIT=1', '-DSOL_LUAJIT=1')

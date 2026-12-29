@@ -1,33 +1,30 @@
-name: Ubuntu
+name: Linux native
 
-on: [push]
+on:
+  push:
+    branches: [main, 'ci/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
-env:
-  CTEST_OUTPUT_ON_FAILURE: 1
+permissions:
+  contents: read
 
 jobs:
-  build:
-
-    runs-on: ubuntu-latest
-    
+  regression:
+    name: Linux x64 / ${{ matrix.runtime }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [lua55, luajit]
     steps:
-    - uses: actions/checkout@v2
-      with:
-        submodules: recursive
-    
-    - name: configure
-      run: |
-        cmake -B build/debug -D CMAKE_BUILD_TYPE:STRING=Debug "-DSOL2_LUA_VERSION:STRING=5.4" -DSOL2_PLATFORM:STRING=x64 -DSOL2_CI=ON -DSOL2_BUILD_LUA:BOOL=ON -DBUILD_LUA_AS_DLL:BOOL=OFF -DSOL2_TESTS:BOOL=ON -DSOL2_EXAMPLES:BOOL=ON -DSOL2_TESTS_EXAMPLES:BOOL=ON
-        cmake -B build/release -D CMAKE_BUILD_TYPE:STRING=Release "-DSOL2_LUA_VERSION:STRING=5.4" -DSOL2_PLATFORM:STRING=x64 -DSOL2_CI=ON -DSOL2_BUILD_LUA:BOOL=ON -DBUILD_LUA_AS_DLL:BOOL=OFF -DSOL2_TESTS:BOOL=ON -DSOL2_EXAMPLES:BOOL=ON -DSOL2_TESTS_EXAMPLES:BOOL=ON
-    - name: build
-      run: |
-        cmake --build build/debug   --config Debug
-        cmake --build build/release --config Release
-    - name: test
-      run: |
-        cd build/debug
-        ctest --build-config Debug
-        cd ../..
-        cd build/release
-        ctest --build-config Release
-        cd ../..
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and run native regressions and an installed-header consumer
+        shell: bash
+        env:
+          SOL_TEST_RUNTIME: ${{ matrix.runtime }}
+        run: bash maintenance/ci/linux.sh "$SOL_TEST_RUNTIME" "$RUNNER_TEMP/sol-n-native"
