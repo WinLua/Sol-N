@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# != 2 || ( $1 != lua55 && $1 != luajit ) ]]; then
-    echo "Usage: bash maintenance/ci/linux.sh {lua55|luajit} WORK_DIRECTORY" >&2
+if [[ $# -lt 2 || $# -gt 3 || ( $1 != lua55 && $1 != luajit ) ]]; then
+    echo "Usage: bash maintenance/ci/linux.sh {lua55|luajit} WORK_DIRECTORY [20|23]" >&2
     exit 2
 fi
 if [[ $(uname -s) != Linux || $(uname -m) != x86_64 ]]; then
@@ -10,6 +10,12 @@ if [[ $(uname -s) != Linux || $(uname -m) != x86_64 ]]; then
     exit 1
 fi
 runtime=$1
+standard=${3:-20}
+case "$standard" in
+    20) expected_standard=202002 ;;
+    23) expected_standard=202302 ;;
+    *) printf 'Unsupported C++ standard %s\n' "$standard" >&2; exit 2 ;;
+esac
 script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 repo_root=$(cd -- "$script_dir/../.." && pwd)
 mkdir -p -- "$2"
@@ -84,7 +90,7 @@ build="$work/regression"
 installed="$work/installed"
 "$xmake" f -c -y -p linux -a x86_64 -m release -o "$build" --toolchain=clang \
     "--cc=$cc" "--cxx=$cxx" "--ld=$cxx" "--lua_runtime=$runtime" "--lua_prefix=$lua_prefix" \
-    "--catch_prefix=$catch_prefix" --regression=y --cppstd=cxx20 --pch=y
+    "--catch_prefix=$catch_prefix" --regression=y "--cppstd=cxx$standard" --pch=y
 "$xmake" build -j 4
 mapfile -d '' -t executables < <(find "$build" -type f -executable \
     \( -name sol-smoke -o -name 'sol2.tests.*' \) -print0)
@@ -96,7 +102,15 @@ for executable in "${executables[@]}"; do
     assert_x64 "$executable"
 done
 "$xmake" test -j 2
-"$xmake" run sol-smoke
+smoke_output=$("$xmake" run sol-smoke)
+printf '%s\n' "$smoke_output"
+if [[ $smoke_output != *"cplusplus=$expected_standard)"* ]]; then
+    printf 'Smoke test did not report C++%s\n' "$standard" >&2
+    exit 1
+fi
+
+# Run the installed-header consumer once per runtime.
+if [[ $standard != 20 ]]; then exit 0; fi
 "$xmake" install -o "$installed" sol-n
 
 "$cxx" -std=c++17 -O2 "${consumer_defines[@]}" -I "$installed/include" -I "$lua_prefix/include" \

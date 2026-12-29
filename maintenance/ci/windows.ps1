@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory)][ValidateSet('x64', 'arm64')][string]$Architecture,
     [Parameter(Mandatory)][ValidateSet('lua55', 'luajit')][string]$Runtime,
-    [Parameter(Mandatory)][string]$WorkDirectory
+    [Parameter(Mandatory)][string]$WorkDirectory,
+    [ValidateSet('20', '23')][string]$CppStandard = '20'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -164,7 +165,7 @@ try {
     Invoke-SolNativeCommand $xmake @('f', '-c', '-y', '-p', 'mingw', '-a', $xmakeArchitecture,
         '-m', 'release', '-o', $build, "--mingw=$llvm", "--cc=$cc", "--cxx=$cxx", "--ld=$cxx",
         "--lua_runtime=$Runtime", "--lua_prefix=$luaPrefix", "--catch_prefix=$catchPrefix",
-        '--regression=y', '--cppstd=cxx20', '--pch=y', '--ldflags=-static')
+        '--regression=y', "--cppstd=cxx$CppStandard", '--pch=y', '--ldflags=-static')
     Invoke-SolNativeCommand $xmake @('build', '-j', '4')
     $executables = @(Get-ChildItem $build -Recurse -File -Filter '*.exe' |
         Where-Object { $_.Name -eq 'sol-smoke.exe' -or $_.Name -like 'sol2.tests.*.exe' })
@@ -175,11 +176,21 @@ try {
         Assert-SolMachine $item.FullName
     }
     Invoke-SolNativeCommand $xmake @('test', '-j', '2')
-    Invoke-SolNativeCommand $xmake @('run', 'sol-smoke')
-    Invoke-SolNativeCommand $xmake @('install', '-o', $installed, 'sol-n')
+    $smokeOutput = Invoke-SolNativeCommand $xmake @('run', 'sol-smoke')
+    $smokeOutput | Write-Host
+    $expectedStandard = if ($CppStandard -eq '23') { '202302' } else { '202002' }
+    if (!($smokeOutput -match "cplusplus=${expectedStandard}\b")) {
+        throw "Smoke test did not report C++$CppStandard"
+    }
+    if ($CppStandard -eq '20') {
+        Invoke-SolNativeCommand $xmake @('install', '-o', $installed, 'sol-n')
+    }
 } finally {
     Pop-Location
 }
+
+# Run the installed-header consumer once per architecture and runtime.
+if ($CppStandard -ne '20') { return }
 
 $consumer = Join-Path $work 'consumer.exe'
 $consumerArguments = @('-std=c++17', '-O2', '-static', '-I', (Join-Path $installed 'include'),

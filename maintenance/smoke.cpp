@@ -33,5 +33,5 @@ int main() {
 #else
     std::cout << LUA_RELEASE;
 #endif
-    std::cout << " binding smoke passed\n";
+    std::cout << " binding smoke passed (cplusplus=" << __cplusplus << ")\n";
 }

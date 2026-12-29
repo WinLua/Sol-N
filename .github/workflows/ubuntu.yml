@@ -12,19 +12,21 @@ permissions:
 
 jobs:
   regression:
-    name: Linux x64 / ${{ matrix.runtime }}
+    name: Linux x64 / ${{ matrix.runtime }} / C++${{ matrix.standard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         runtime: [lua55, luajit]
+        standard: [20, 23]
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Build and run native regressions and an installed-header consumer
+      - name: Run native regressions (and the C++17 consumer in C++20 jobs)
         shell: bash
         env:
           SOL_TEST_RUNTIME: ${{ matrix.runtime }}
-        run: bash maintenance/ci/linux.sh "$SOL_TEST_RUNTIME" "$RUNNER_TEMP/sol-n-native"
+          SOL_TEST_STANDARD: ${{ matrix.standard }}
+        run: bash maintenance/ci/linux.sh "$SOL_TEST_RUNTIME" "$RUNNER_TEMP/sol-n-native" "$SOL_TEST_STANDARD"
