@@ -1,22 +1,20 @@
 # Sol-N Xrepo package
 
 This directory is a local Xrepo repository. The `sol-n` package installs the
-MIT-licensed headers and a copy of the license. Version `0.1.1` identifies the
-recipe's pinned source snapshot, commit
-`d551304b54b0c4a356eb65b85336122e9a079bb9`, the Phase 5B snapshot pinned by
-Torch-N. Recipe version `0.1.0` remains available for `db3ca4f1`. These versions
-identify package snapshots.
-The archive is checked against the SHA-256 in the recipe.
+MIT-licensed headers and a copy of the license. Version `0.2.0` downloads the
+`sol-n-v0.2.0` source archive and verifies its SHA-256. The earlier package
+versions remain available at their original commits (`0.1.1` at `d551304b`
+and `0.1.0` at `db3ca4f1`).
 
 ## Install
 
-From a Sol-N checkout, register the repository once with an absolute path.
+From a Sol-N `main` checkout, register the repository once with an absolute path.
 
 ```sh
 xmake repo --add --global sol-n-local /absolute/path/to/Sol-N/xrepo
-xrepo install -y 'sol-n 0.1.1'
-xrepo install -y -f 'lua=luajit' 'sol-n 0.1.1'
-xrepo install -y -f 'lua=none' 'sol-n 0.1.1'
+xrepo install -y 'sol-n 0.2.0'
+xrepo install -y -f "lua='luajit'" 'sol-n 0.2.0'
+xrepo install -y -f "lua='none'" 'sol-n 0.2.0'
 ```
 
 If `xrepo` is not on PATH, use `xmake lua private.xrepo` in its place.
@@ -31,7 +29,7 @@ application. Remove the registration with `xmake repo --remove --global sol-n-lo
 After registering the repository, add the following to a consumer's `xmake.lua`.
 
 ```lua
-add_requires("sol-n 0.1.1", {configs = {lua = "lua55"}})
+add_requires("sol-n 0.2.0", {configs = {lua = "lua55"}})
 target("my-app")
     set_kind("binary")
     set_languages("cxx17")
@@ -66,6 +64,5 @@ SOL_N_LUA=luajit xmake run -P . sol-n-example
 Repeat with `SOL_N_LUA=none` to verify the header-only package with a
 consumer-supplied Lua. Set the variable consistently on each command.
 
-The recipe and example were exercised on macOS arm64 with Xmake 3.1.3,
-including package installation and a compiled, running consumer for all three
-configurations. Other platforms require their own validation.
+On macOS ARM64 with Xmake 3.1.3, all three Xrepo install commands passed and
+the C++17 example built and ran with each configuration.

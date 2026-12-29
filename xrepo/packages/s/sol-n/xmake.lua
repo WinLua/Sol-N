@@ -7,13 +7,15 @@ package("sol-n")
         version = function(version)
             local snapshots = {
                 ["0.1.0"] = "db3ca4f164ff21f7ea5b95c1a462973e1f47df22",
-                ["0.1.1"] = "d551304b54b0c4a356eb65b85336122e9a079bb9"
+                ["0.1.1"] = "d551304b54b0c4a356eb65b85336122e9a079bb9",
+                ["0.2.0"] = "refs/tags/sol-n-v0.2.0"
             }
             return snapshots[tostring(version)]
         end
     })
     add_versions("0.1.0", "258ff1aca105a65c12596d6a4f6d77642020da7cb4ed319eef737c123b672803")
     add_versions("0.1.1", "a257e581f31b291f70d3c668ae2075c3f487dd0386942a7bfb4ec6534adb9bfa")
+    add_versions("0.2.0", "c581ad455e97fe004021098cec953a374a24989820f99f4115ecf5e073a27249")
     add_configs("lua", {description = "Lua runtime dependency", default = "lua55", type = "string", values = {"lua55", "luajit", "none"}})
     add_includedirs("include")
     on_load(function (package)
