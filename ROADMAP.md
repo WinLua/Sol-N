@@ -66,9 +66,10 @@ recipe versions have separate numbering.
 
 [Windows Actions](https://github.com/WinLua/Sol-N/actions/workflows/windows.yml)
 checks Windows x64 and ARM64 with both Lua 5.5.1 and LuaJIT. Each job uses
-WinLua's pinned LLVM-MinGW toolchain, runs 26 C++20 XMake checks, and builds
-and runs a separate C++17 consumer against the installed Sol-N headers.
-The jobs check the executable architecture before running the binaries.
+WinLua's pinned LLVM-MinGW toolchain and runs the 26 XMake checks in either
+C++20 or C++23. The C++20 jobs also build and run a separate C++17 consumer
+against the installed Sol-N headers. The jobs check the executable
+architecture and verify the requested C++ mode.
 [First passing Windows matrix](https://github.com/WinLua/Sol-N/actions/runs/52446162542)
 
 [Linux Actions](https://github.com/WinLua/Sol-N/actions/workflows/ubuntu.yml)
@@ -76,6 +77,11 @@ runs the same checks and installed-header consumer on Ubuntu 24.04 x64
 with Clang 18. Both Lua runtimes build from pinned source and the jobs
 verify each ELF executable is x86-64 before running the tests.
 [First passing Linux matrix](https://github.com/WinLua/Sol-N/actions/runs/52449552998)
+
+The C++23 expansion passed on both runtimes across all three native
+runner configurations.
+[Windows C++23 validation](https://github.com/WinLua/Sol-N/actions/runs/52462217807)
+· [Linux C++23 validation](https://github.com/WinLua/Sol-N/actions/runs/52462217814)
 
 ## Deferred follow-ups
 
