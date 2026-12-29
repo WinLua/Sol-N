@@ -32,8 +32,9 @@ cc=$(command -v clang-18)
 cxx=$(command -v clang++-18)
 "$cxx" --version
 xmake="$work/xmake"
-fetch_verified https://github.com/xmake-io/xmake/releases/download/v3.1.3/xmake-bundle-v3.1.3.linux.x86_64 \
-    "$xmake" 7bafe5bfde5cd57bc961c4fd6fe1b8bc20b349ee02cdbc9b45d63f44daa621af
+# The standard Linux bundle requires a newer glibc than Ubuntu 24.04.
+fetch_verified https://github.com/xmake-io/xmake/releases/download/v3.1.3/xmake-bundle-v3.1.3.cosmocc \
+    "$xmake" 802b1565d5478adfca1108b40f3b14e05db8dec93dcaeb2c1426fa12032f66de
 chmod +x "$xmake"
 export XMAKE_STATS=false XMAKE_GLOBALDIR="$work/xmake-global" XMAKE_CONFIGDIR="$work/xmake-config"
 "$xmake" --version
